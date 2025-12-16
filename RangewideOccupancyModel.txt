@@ -1,0 +1,208 @@
+model{
+# Range-wide Model:
+# Occupancy Model: NLF / LICA
+## Priors
+	### Z model
+	b0 ~ dnorm(0,0.1)
+	for(x in 1:ncovs){
+		b[x] ~ dnorm(0,0.1)
+		f[x] ~ dnorm(0,0.1)
+	}
+	b1[1] <- 0
+	f1[1] <- 0
+	for(r in 2:nreg2){
+	  b1[r] ~ dnorm(0,0.1)
+	  f1[r] ~ dnorm(0,0.1)
+	}
+	b2 ~ dnorm(0,0.1)
+	b3 ~ dnorm(0,0.1)
+	b4[1] ~ dnorm(0,0.1)
+	b4[2] ~ dnorm(0,0.1)
+	
+	f2 ~ dnorm(0,0.1)
+	f3 ~ dnorm(0,0.1)
+	
+	f0 ~ dnorm(0,0.1)
+	# Year random effect
+	b5[1] <- 0
+  f5[1] <- 0
+	for(t in 2:nyears){
+	  b5[t] ~ dnorm(0,tau.year)
+    f5[t] ~ dnorm(0,bf.tau.year)
+	}
+	tau.year <- pow(sd.year,-2)
+	sd.year ~ dunif(0,10)
+	bf.tau.year <- pow(bf.sd.year,-2)
+	bf.sd.year ~ dunif(0,10)
+	
+	### P models
+	a0[1] ~ dnorm(0,0.1)
+	g0[1] ~ dnorm(0,0.1)
+	# Informed prior on VES detection
+	a0[2] ~ dnorm(0,0.1)
+	#a0[3] ~ dnorm(a0[2],0.1)
+	a1[1] ~ dnorm(0,0.1)
+	a1[2] ~ dnorm(0,0.1)
+
+	a4 ~ dnorm(0,0.1)	
+	g0[2] ~ dnorm(0,0.1)
+	#g0[3] ~ dnorm(g0[2],0.1)
+	g1[1] ~ dnorm(0,0.1)
+	g1[2] ~ dnorm(0,0.1)
+	#a1[2] ~ dnorm(0,0.1)
+	g4 ~ dnorm(0,0.1)
+	for(i in 1:2){
+  	a2[i,1] ~ dnorm(0,0.1)	
+	  g2[i,1] ~ dnorm(0,0.1)
+  	a2[i,2] ~ dnorm(0,0.1)	
+	  g2[i,2] ~ dnorm(0,0.1)
+	}	
+	
+## Process
+  tau.bf <- pow(sd.bf,-2)
+	sd.bf ~ dunif(0,10)
+	for(i in 1:nsites){
+	# BF
+	eps.bf[i] ~ dnorm(0,tau.bf)
+	  z_bf[i] ~ dbern(psi_bf[i])
+	  logit(psi_bf[i]) <- f0
+	    + inprod(Xcov[i,],f)
+	    + f1[reg[i]]
+			+ f5[year[i]]
+	# NLF
+	years[i] ~ dnorm(0,0.01)
+		z[i] ~ dbern(psi[i])
+		logit(psi[i]) <- b0 
+			+ inprod(Xcov[i,],b )
+			+ b1[reg[i]]
+			+ b4[1] * RACA[i]
+			+ b4[2] * RACA[i] *  z_bf[i]
+			+ b5[year[i]]
+		for(k in 1:nsamples){
+				# eDNA
+			logit(p[i,k]) <- a0[1] 
+			+ a1[1] * inhib[i,k]  #volume[i,k]
+		  + a2[1,1] * jday[i]
+		  + a2[2,1] * jday[i] * jday[i]
+		  + a4 * lentic[i]
+			logit(p_bf[i,k]) <- g0[1]
+			+ g1[1] * inhib[i,k]
+		  + g2[1,1] * jday[i]
+		  + g2[2,1] * jday[i] * jday[i]
+		  + g4 * lentic[i]
+			y1[i,k] ~ dbern(p[i,k] * z[i] * ef1[i,k])
+			bf1[i,k] ~ dbern(p_bf[i,k] * z_bf[i] * ef3[i,k])
+			
+			newbf1[i,k] ~ dbern(p_bf[i,k] * z_bf[i] * ef3[i,k])
+			E1_bf[i,k] <- (p_bf[i,k] * z_bf[i] * ef3[i,k])
+			
+			newy1[i,k] ~ dbern(p[i,k] * z[i] * ef1[i,k])
+			E1[i,k] <- (p[i,k] * z[i] * ef1[i,k])
+		}
+		# VES - Multi-Survey
+		## Informed Priors
+		# VES - Single Survey
+		logit(pves_bf[i]) <- g0[2]
+		  + g1[2] * perim[i]
+		  + g2[1,2] * jday[i]
+		  + g2[2,2] * jday[i] * jday[i]
+		  
+		logit(pves[i]) <- a0[2] 
+		  + a1[2] * perim[i]
+		  + a2[1,2] * jday[i]
+		  + a2[2,2] * jday[i] * jday[i]
+		  
+		bf2[i] ~ dbern(pves_bf[i] * z_bf[i] * ef4[i])
+		y2[i] ~ dbern(pves[i] * z[i] * ef2[i])
+		
+		newbf2[i] ~ dbern(pves_bf[i] * z_bf[i] * ef4[i])
+		E2_bf[i] <- (pves_bf[i] * z_bf[i] * ef4[i])
+		
+		newy2[i] ~ dbern(pves[i] * z[i] * ef2[i])
+		E2[i] <- (pves[i] * z[i] * ef2[i])
+		}
+		res1 <- sum(y1)
+		res1.new <- sum(newy1)
+		R2[1] <- sum(res1 - sum(E1)) / (sum(E1) + 0.00001)
+		new.R2[1] <-  sum(res1.new - sum(E1)) / (sum(E1) + 0.00001)
+		
+		res2 <- sum(y2)
+		res2.new <- sum(newy2)
+		R2[2] <- sum(res2 - sum(E2)) / (sum(E2) + 0.00001)
+		new.R2[2] <-  sum(res2.new - sum(E2)) / (sum(E2) + 0.00001)
+		# Second-stage model for effect of year, after all other processes
+		BP[1] <- R2[1] > new.R2[1]
+		BP[2] <- R2[2] > new.R2[2]
+  # BF fit stat
+		res3 <- sum(bf1)
+		res3.new <- sum(newbf1)
+		R2[3] <- sum(res3 - sum(E1_bf)) / (sum(E1_bf) + 0.00001)
+		new.R2[3] <-  sum(res3.new - sum(E1_bf)) / (sum(E1_bf) + 0.00001)
+		
+		res4 <- sum(bf2)
+		res4.new <- sum(newbf2)
+		R2[4] <- sum(res4 - sum(E2_bf)) / (sum(E2_bf) + 0.00001)
+		new.R2[4] <-  sum(res4.new - sum(E2_bf)) / (sum(E2_bf) + 0.00001)
+		
+		BP[3] <- R2[3] > new.R2[3]
+		BP[4] <- R2[4] > new.R2[4]
+  # Add Larger dataset and estimate available B coefficients
+  # Xcov2 doesn't include lentic/lotic, so average the intercepts of these params
+  ## Prior random var for datasource
+  for(d in 1:nsources){
+    er[d,1] ~ dnorm(0,tau.e[1])
+    er[d,2] ~ dnorm(0,tau.e[2])
+  }
+  tau.e[1] ~ dgamma(0.1,0.1)#<- pow(sd.e[1],-2)
+  sd.e[1] <- sqrt(1 / tau.e[1])#~ dunif(0,10)
+  tau.e[2] ~ dgamma(0.1,0.1)#<- pow(sd.e[2],-2)
+  sd.e[2] <- sqrt(1 / tau.e[2])#~ dunif(0,10)
+  
+  # derived mean
+  mu.er[1] <- mean(er[,1])
+  mu.er[2] <- mean(er[,2])  
+  for(i in 1:nsites2){
+  z_bf2[i] ~ dbern(psi_bf2[i])
+  logit(psi_bf2[i]) <- f0
+			+ inprod(Xcov2[i,],f)
+			+ f1[reg2[i]]
+			+ f5[year[i]]
+  z2[i] ~ dbern(psi2[i])
+  logit(psi2[i]) <- b0
+			+ inprod(Xcov2[i,],b)
+			+ b1[reg2[i]]
+			+ b4[1] * RACA2[i]
+			+ b4[2] * RACA2[i] * z_bf2[i]
+			+ b5[year[i]]
+	# VES - Single Survey
+	jday2[i] ~ dnorm(0,0.25) # set sd = 2, roughly the shape of observed data
+	logit(pves_bf2[i]) <- g0[2]
+		  + g2[1,2] * jday2[i]
+		  + g2[2,2] * jday2[i] * jday2[i]
+		  + er[datasource[i],1]
+	logit(pves2[i]) <- a0[2]
+		  + a2[1,2] * jday2[i]
+		  + a2[2,2] * jday2[i] * jday2[i]
+		  + er[datasource[i],2]
+	# Data
+	bf3[i] ~ dbern(z_bf2[i]*pves_bf2[i])
+	newbf3[i] ~ dbern(z_bf2[i]*pves_bf2[i])
+	E3_bf[i] <- z_bf2[i]*pves_bf2[i]
+	y3[i] ~ dbern(z2[i]*pves2[i])
+  newy3[i] ~ dbern(z2[i]*pves2[i])
+  E3[i] <- z2[i]*pves2[i]
+  }
+  # BF fit stat
+		res5 <- sum(y3)
+		res5.new <- sum(newy3)
+		R2[5] <- sum(res5 - sum(E3)) / (sum(E3) + 0.00001)
+		new.R2[5] <-  sum(res5.new - sum(E3)) / (sum(E3) + 0.00001)
+		
+		res6 <- sum(bf3)
+		res6.new <- sum(newbf3)
+		R2[6] <- sum(res6 - sum(E3_bf)) / (sum(E3_bf) + 0.00001)
+		new.R2[6] <-  sum(res6.new - sum(E3_bf)) / (sum(E3_bf) + 0.00001)
+		
+		BP[5] <- R2[5] > new.R2[5]
+		BP[6] <- R2[6] > new.R2[6]
+}
