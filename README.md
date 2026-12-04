@@ -337,11 +337,9 @@ from a single survey) and has no missing values.
 
 ## License and citation
 
-<!-- Complete before publishing. -->
-
 - **License:** CC BY 4.0
 - **Cite this dataset as:** Gould, P. R. 2026. *Northern leopard frog rangewide and historical occupancy: survey data and JAGS models*. Version 1.1.0. Zenodo. https://doi.org/10.5281/zenodo.17955529
 - **Associated publication:** Hossack, B. R., P. R. Gould, K. M. Stemp, B. J. Tornabene, B. L. Christman, N. G. Clancy, W. Estes-Zumpf, C. S. Goldberg, E. Gómez, B. Holton, P. T. J. Johnson, M. Lucid, A. K. Owens, J. C. Rorabaugh, B. H. Sigafus, K. K. Wheeler, and E. Muths. In press. Multi-decadal changes in occurrence of an iconic amphibian linked with regional drought and invasive bullfrogs. Ecosphere.
-- **Contact:** [corresponding author, affiliation, email]
-- **Funding:** [grant numbers / agencies]
+- **Contact:** Philip R. Gould, pgould@usgs.gov
+- **Funding:** Financial support was provided by State Wildlife Grants (Arizona, Wyoming, Utah); Arizona Heritage Fund; Utah Species Protection Account (Utah Division of Wildlife Resources); New Mexico Department of Game and Fish; Wyoming Game and Fish Department; Bureau of Land Management; U.S. Forest Service; Clark County (Nevada) Desert Conservation Program; U.S. Fish and Wildlife Service; Morris Animal Foundation; City of Boulder Open Space and Mountain Parks; Colorado Division of Wildlife; Colorado Wildlife Conservation Grant Program; Strategic Environmental Research and Development Program (SERDP; Grant W74RDV40686655); and U.S. Geological Survey (USGS) Amphibian Research and Monitoring Initiative (ARMI).
 - **Acknowledgements:** Survey records were contributed by Arizona Game and Fish Department, Utah Division of Wildlife Resources, Wyoming Game and Fish Department, the U.S. Geological Survey, and the individual investigators named in `Data.Source`.
