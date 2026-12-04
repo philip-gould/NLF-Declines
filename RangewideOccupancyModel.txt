@@ -3,81 +3,86 @@ model{
 # Occupancy Model: NLF / LICA
 ## Priors
 	### Z model
-	b0 ~ dnorm(0,0.1)
+	b0 ~ dnorm(0,0.44)
 	for(x in 1:ncovs){
-		b[x] ~ dnorm(0,0.1)
-		f[x] ~ dnorm(0,0.1)
+		b[x] ~ dnorm(0,0.44)
+		f[x] ~ dnorm(0,0.44)
 	}
 	b1[1] <- 0
 	f1[1] <- 0
 	for(r in 2:nreg2){
-	  b1[r] ~ dnorm(0,0.1)
-	  f1[r] ~ dnorm(0,0.1)
+	  b1[r] ~ dnorm(0,0.44)
+	  f1[r] ~ dnorm(0,0.44)
 	}
-	b2 ~ dnorm(0,0.1)
-	b3 ~ dnorm(0,0.1)
-	b4[1] ~ dnorm(0,0.1)
-	b4[2] ~ dnorm(0,0.1)
+	b2 ~ dnorm(0,0.44)
+	b3 ~ dnorm(0,0.44)
+	b4[1] ~ dnorm(0,0.44)
+	b4[2] ~ dnorm(0,0.44)
 	
-	f2 ~ dnorm(0,0.1)
-	f3 ~ dnorm(0,0.1)
+	f2 ~ dnorm(0,0.44)
+	f3 ~ dnorm(0,0.44)
 	
-	f0 ~ dnorm(0,0.1)
-	# Year random effect
-	b5[1] <- 0
-  f5[1] <- 0
-	for(t in 2:nyears){
-	  b5[t] ~ dnorm(0,tau.year)
-    f5[t] ~ dnorm(0,bf.tau.year)
-	}
-	tau.year <- pow(sd.year,-2)
-	sd.year ~ dunif(0,10)
-	bf.tau.year <- pow(bf.sd.year,-2)
-	bf.sd.year ~ dunif(0,10)
+	f0 ~ dnorm(0,0.44)
+	# Year random effect -- REMOVED in revision. No site in either dataset was
+	# surveyed in more than one year, so a year effect on occupancy is not
+	# estimable from this design. Retained below as comments for provenance.
+	#b5[1] <- 0
+  #f5[1] <- 0
+	#for(t in 2:nyears){
+	  #b5[t] ~ dnorm(0,tau.year)
+    #f5[t] ~ dnorm(0,bf.tau.year)
+	#}
+	#tau.year <- pow(sd.year,-2)
+	#sd.year ~ dunif(0,5)
+	#bf.tau.year <- pow(bf.sd.year,-2)
+	#bf.sd.year ~ dunif(0,5)
 	
 	### P models
-	a0[1] ~ dnorm(0,0.1)
-	g0[1] ~ dnorm(0,0.1)
+	a0[1] ~ dnorm(0,0.44)
+	g0[1] ~ dnorm(0,0.44)
 	# Informed prior on VES detection
-	a0[2] ~ dnorm(0,0.1)
+	a0[2] ~ dnorm(0,0.44)
 	#a0[3] ~ dnorm(a0[2],0.1)
-	a1[1] ~ dnorm(0,0.1)
-	a1[2] ~ dnorm(0,0.1)
+	a1[1] ~ dnorm(0,0.44)
+	a1[2] ~ dnorm(0,0.44)
 
-	a4 ~ dnorm(0,0.1)	
-	g0[2] ~ dnorm(0,0.1)
+	a4 ~ dnorm(0,0.44)	
+	g0[2] ~ dnorm(0,0.44)
 	#g0[3] ~ dnorm(g0[2],0.1)
-	g1[1] ~ dnorm(0,0.1)
-	g1[2] ~ dnorm(0,0.1)
-	#a1[2] ~ dnorm(0,0.1)
-	g4 ~ dnorm(0,0.1)
+	g1[1] ~ dnorm(0,0.44)
+	g1[2] ~ dnorm(0,0.44)
+	#a1[2] ~ dnorm(0,0.44)
+	g4 ~ dnorm(0,0.44)
 	for(i in 1:2){
-  	a2[i,1] ~ dnorm(0,0.1)	
-	  g2[i,1] ~ dnorm(0,0.1)
-  	a2[i,2] ~ dnorm(0,0.1)	
-	  g2[i,2] ~ dnorm(0,0.1)
+  	a2[i,1] ~ dnorm(0,0.44)	
+	  g2[i,1] ~ dnorm(0,0.44)
+  	a2[i,2] ~ dnorm(0,0.44)	
+	  g2[i,2] ~ dnorm(0,0.44)
 	}	
 	
 ## Process
-  tau.bf <- pow(sd.bf,-2)
-	sd.bf ~ dunif(0,10)
+  # eps.bf / sd.bf -- REMOVED in revision. eps.bf was sampled but never
+  # entered the Bullfrog occupancy linear predictor.
+  #tau.bf <- pow(sd.bf,-2)
+	#sd.bf ~ dunif(0,5)
 	for(i in 1:nsites){
 	# BF
-	eps.bf[i] ~ dnorm(0,tau.bf)
+	#eps.bf[i] ~ dnorm(0,tau.bf)
 	  z_bf[i] ~ dbern(psi_bf[i])
 	  logit(psi_bf[i]) <- f0
 	    + inprod(Xcov[i,],f)
 	    + f1[reg[i]]
-			+ f5[year[i]]
+			#+ f5[year[i]]
 	# NLF
-	years[i] ~ dnorm(0,0.01)
+	# years[i] -- REMOVED in revision; b3 is not in this linear predictor.
+	#years[i] ~ dnorm(0,0.01)
 		z[i] ~ dbern(psi[i])
 		logit(psi[i]) <- b0 
 			+ inprod(Xcov[i,],b )
 			+ b1[reg[i]]
 			+ b4[1] * RACA[i]
 			+ b4[2] * RACA[i] *  z_bf[i]
-			+ b5[year[i]]
+			#+ b5[year[i]]
 		for(k in 1:nsamples){
 				# eDNA
 			logit(p[i,k]) <- a0[1] 
@@ -153,10 +158,12 @@ model{
     er[d,1] ~ dnorm(0,tau.e[1])
     er[d,2] ~ dnorm(0,tau.e[2])
   }
-  tau.e[1] ~ dgamma(0.1,0.1)#<- pow(sd.e[1],-2)
-  sd.e[1] <- sqrt(1 / tau.e[1])#~ dunif(0,10)
-  tau.e[2] ~ dgamma(0.1,0.1)#<- pow(sd.e[2],-2)
-  sd.e[2] <- sqrt(1 / tau.e[2])#~ dunif(0,10)
+  # Half-normal(0, 2.5) on the SD scale rather than dgamma on the precision,
+  # which is inadvertently informative with few groups (Gelman 2006).
+  sd.e[1] ~ dnorm(0, 0.16)T(0,)
+  tau.e[1] <- pow(sd.e[1], -2)
+  sd.e[2] ~ dnorm(0, 0.16)T(0,)
+  tau.e[2] <- pow(sd.e[2], -2)
   
   # derived mean
   mu.er[1] <- mean(er[,1])
@@ -166,14 +173,14 @@ model{
   logit(psi_bf2[i]) <- f0
 			+ inprod(Xcov2[i,],f)
 			+ f1[reg2[i]]
-			+ f5[year[i]]
+			#+ f5[year2[i]]
   z2[i] ~ dbern(psi2[i])
   logit(psi2[i]) <- b0
 			+ inprod(Xcov2[i,],b)
 			+ b1[reg2[i]]
 			+ b4[1] * RACA2[i]
 			+ b4[2] * RACA2[i] * z_bf2[i]
-			+ b5[year[i]]
+			#+ b5[year2[i]]
 	# VES - Single Survey
 	jday2[i] ~ dnorm(0,0.25) # set sd = 2, roughly the shape of observed data
 	logit(pves_bf2[i]) <- g0[2]
@@ -185,12 +192,18 @@ model{
 		  + a2[2,2] * jday2[i] * jday2[i]
 		  + er[datasource[i],2]
 	# Data
-	bf3[i] ~ dbern(z_bf2[i]*pves_bf2[i])
-	newbf3[i] ~ dbern(z_bf2[i]*pves_bf2[i])
-	E3_bf[i] <- z_bf2[i]*pves_bf2[i]
-	y3[i] ~ dbern(z2[i]*pves2[i])
-  newy3[i] ~ dbern(z2[i]*pves2[i])
-  E3[i] <- z2[i]*pves2[i]
+	# Nv[i] is the number of VES surveys behind record i. pstar is the
+	# probability of detecting the species at least once across those visits,
+	# 1 - (1 - p)^Nv. Records with Nv = 1 reduce to the single-visit form, which
+	# is what the historical block (above) uses throughout.
+	pstar_bf2[i] <- 1 - pow(1 - pves_bf2[i], Nv[i])
+	pstar2[i]    <- 1 - pow(1 - pves2[i],    Nv[i])
+	bf3[i] ~ dbern(z_bf2[i]*pstar_bf2[i])
+	newbf3[i] ~ dbern(z_bf2[i]*pstar_bf2[i])
+	E3_bf[i] <- z_bf2[i]*pstar_bf2[i]
+	y3[i] ~ dbern(z2[i]*pstar2[i])
+  newy3[i] ~ dbern(z2[i]*pstar2[i])
+  E3[i] <- z2[i]*pstar2[i]
   }
   # BF fit stat
 		res5 <- sum(y3)

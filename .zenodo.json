@@ -1,0 +1,24 @@
+{
+  "title": "Northern leopard frog rangewide and historical occupancy: survey data and JAGS models",
+  "upload_type": "dataset",
+  "version": "v1.1.0",
+  "description": "Survey data, JAGS model files, and R code for Hossack et al., Multi-decadal changes in occurrence of an iconic amphibian linked with regional drought and invasive bullfrogs (Ecosphere, ECS25-0921). Contains the historical/control eDNA and visual encounter survey data (2022–2024), the compiled range-wide presence–absence records (1985–2024), the historical and range-wide two-species occupancy models, and the script that fits both models and produces the figures and summary tables. Site locations are withheld. Version 1.1.0 corrects the range-wide model (per-survey detection across all surveys behind each record, year random effect removed, weakly informative priors) and adds the R script, README, and metadata. See README.md.",
+  "creators": [
+    {
+      "name": "Gould, Philip R.",
+      "affiliation": "Great Basin Bird Observatory, Reno, Nevada, USA",
+      "orcid": "0000-0002-8871-0968"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "Lithobates pipiens",
+    "northern leopard frog",
+    "American bullfrog",
+    "occupancy model",
+    "eDNA",
+    "JAGS",
+    "drought",
+    "invasive species"
+  ]
+}
