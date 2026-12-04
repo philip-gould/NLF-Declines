@@ -15,7 +15,7 @@ This deposit contains the two survey datasets and the two Bayesian occupancy mod
 | File | Type | Rows | Fields | Description |
 |---|---|---|---|---|
 | `HistoricalData_no location.csv` | CSV | 244 | 63 | Site-level eDNA + VES survey data, 2022–2024. Used by **both** the historical and the rangewide model. Location information censored. |
-| `RangewideData_no location.csv` | CSV | 2,260 | 21 | Compiled rangewide presence–absence survey records, 1985–2024. Used by the rangewide model. Location information censored. |
+| `RangewideData_no location.csv` | CSV | 2,260 | 20 | Compiled rangewide presence–absence survey records, 1985–2024. Used by the rangewide model. Location information censored. |
 | `HistoricalOccupancyModel.txt` | TXT | — | — | JAGS model code for the historical occupancy model. |
 | `RangewideOccupancyModel.txt` | TXT | — | — | JAGS model code for the rangewide occupancy model. |
 | `NLF_OccupancyModels.R` | R | — | — | Data preparation, JAGS model fitting, figures, and derived-quantity tables. |
@@ -146,7 +146,6 @@ Source identity is modelled explicitly as a random effect on detection, so `Data
 | `Year` | Date | year | Sample year |
 | `nvisits` | Numeric | surveys | Number of VES surveys conducted per site |
 | `Data.Source` | Character | — | Data source |
-| `Comments` | Character | — | Other comments |
 | `RACA_Invade` | Integer | 1 = Detected, 0 = Undetected | Has bullfrog been documented in the HUC-8 |
 | `Elev_m_EPQS` | Numeric | meters above sea level | Site elevation |
 | `EcoregionL2` | Character | — | US EPA designated level 2 ecoregion |
@@ -324,8 +323,10 @@ from a single survey) and has no missing values.
   was misaligned with the records and each rangewide site was surveyed in a single year.
   Rangewide priors changed to those in **Priors** above. Added `NLF_OccupancyModels.R`,
   this README, and `Metadata.xlsx`. The coordinate columns (`Start_Lat`, `Start_Lon`) and
-  an unnamed row-index column were removed from `HistoricalData_no location.csv`; all
-  other data values and the historical model are unchanged.
+  an unnamed row-index column were removed from `HistoricalData_no location.csv`, and the
+  free-text `Comments` column, which included survey coordinates and directions in some
+  records, was removed from `RangewideData_no location.csv`. Neither column is used by the
+  models; all other data values and the historical model are unchanged.
 - **v1.0.0** — Initial release: the two CSVs and the two JAGS model files.
 
 ## Reuse notes
